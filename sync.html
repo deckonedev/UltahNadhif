@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lyric Sync Tool</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; background: #fdfbfb; }
+        #instruction { font-size: 1.2rem; margin-bottom: 20px; color: #555; }
+        #current-lyric { font-size: 2rem; font-weight: bold; color: #ff7675; margin: 30px 0; min-height: 50px; }
+        #next-lyric { font-size: 1.2rem; color: #aaa; margin-bottom: 40px; }
+        button { padding: 15px 30px; font-size: 1.2rem; background: #74b9ff; color: white; border: none; border-radius: 10px; cursor: pointer; }
+        button:active { background: #0984e3; }
+        #result { margin-top: 40px; padding: 20px; background: #eee; border-radius: 10px; display: none; word-wrap: break-word; font-family: monospace; }
+        .log { font-size: 1rem; color: #333; margin-top: 10px; text-align: left; max-width: 500px; margin-left: auto; margin-right: auto;}
+    </style>
+</head>
+<body>
+
+    <h1>Alat Sinkronisasi Lirik 🎶</h1>
+    <p id="instruction">Tekan tombol di bawah (atau tombol <strong>SPASI</strong>) tepat saat lirik mulai dinyanyikan.</p>
+    
+    <audio id="audio" src="song.mp3" controls style="margin-bottom: 30px;"></audio>
+
+    <div>
+        <p>Lirik Selanjutnya:</p>
+        <div id="current-lyric">Mulai Kejutan ✨ (Slide Intro)</div>
+        <div id="next-lyric">Persiapan...</div>
+    </div>
+
+    <button id="tap-btn">Tekan Saat Lirik Ini Mulai! (Spasi)</button>
+
+    <div id="result">
+        <h3>Salin kode ini ke dalam slideTimeline di index.html:</h3>
+        <textarea id="result-code" rows="5" style="width: 100%; font-size: 1rem;"></textarea>
+    </div>
+
+    <div class="log" id="log"></div>
+
+    <script>
+        const audio = document.getElementById('audio');
+        const tapBtn = document.getElementById('tap-btn');
+        const currentLyricEl = document.getElementById('current-lyric');
+        const nextLyricEl = document.getElementById('next-lyric');
+        const resultDiv = document.getElementById('result');
+        const resultCode = document.getElementById('result-code');
+        const log = document.getElementById('log');
+
+        const slides = [
+            "Intro (Musik Mulai)",
+            "🎶 Panjang umurnya... (1 Bulan)",
+            "🎶 Panjang umurnya... (2 Bulan)",
+            "🎶 Panjang umurnya serta mulia... (3 Bulan)",
+            "🎶 Serta mulia... serta mulia... (4 Bulan)",
+            "🎶 Tiup lilinnya... (5 Bulan)",
+            "🎶 Tiup lilinnya... tiup lilinnya sekarang juga... (6 Bulan)",
+            "🎶 Sekarang juga... sekarang juga... (7 Bulan)",
+            "🎶 Potong kuenya... (8 Bulan)",
+            "🎶 Potong kuenya... potong kuenya sekarang juga... (9 Bulan)",
+            "🎶 Sekarang juga... sekarang juga... (10 Bulan)",
+            "🎶 Happy birthday to you... (11 Bulan)",
+            "🎶 Happy birthday to you! 🎉 (1 Tahun)"
+        ];
+
+        let currentSlideIndex = 0;
+        let timestamps = [];
+        let isStarted = false;
+
+        function updateUI() {
+            if (currentSlideIndex < slides.length) {
+                currentLyricEl.innerText = slides[currentSlideIndex];
+                nextLyricEl.innerText = (currentSlideIndex + 1 < slides.length) ? "Nanti: " + slides[currentSlideIndex + 1] : "Selesai!";
+            } else {
+                currentLyricEl.innerText = "Selesai!";
+                nextLyricEl.innerText = "";
+                tapBtn.style.display = 'none';
+                calculateTimeline();
+            }
+        }
+
+        function recordTap() {
+            if (!isStarted) {
+                isStarted = true;
+                audio.play();
+                timestamps.push(0); // Slide intro starts at 0
+                log.innerHTML += `<div>[0.0s] Intro dimulai</div>`;
+                currentSlideIndex++;
+                updateUI();
+                return;
+            }
+
+            if (currentSlideIndex < slides.length) {
+                const time = audio.currentTime;
+                timestamps.push(time);
+                log.innerHTML += `<div>[${time.toFixed(1)}s] ${slides[currentSlideIndex]}</div>`;
+                currentSlideIndex++;
+                updateUI();
+            } else if (currentSlideIndex === slides.length) {
+                const time = audio.currentTime;
+                timestamps.push(time); // End time of the last slide
+                log.innerHTML += `<div>[${time.toFixed(1)}s] Selesai</div>`;
+                currentSlideIndex++;
+                updateUI();
+            }
+        }
+
+        function calculateTimeline() {
+            let timeline = [];
+            for (let i = 0; i < timestamps.length - 1; i++) {
+                const duration = (timestamps[i + 1] - timestamps[i]) * 1000; // ms
+                timeline.push(Math.round(duration));
+            }
+            
+            // For the last slide, give it a default 5000ms if not explicitly ended
+            if (timeline.length < slides.length) {
+                 timeline.push(5000);
+            }
+
+            resultDiv.style.display = 'block';
+            resultCode.value = `const slideTimeline = [\n    ${timeline.join(', ')}\n];`;
+        }
+
+        tapBtn.addEventListener('click', recordTap);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                recordTap();
+            }
+        });
+
+        updateUI();
+    </script>
+</body>
+</html>

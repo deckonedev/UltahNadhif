@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Selamat Ulang Tahun Ke-1 ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blue-soft: #d0ebff;
+            --blue-lighter: #e8f4f8;
+            --yellow-soft: #fff9de;
+            --text-color: #34495e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: #2c3e50;
+            color: var(--text-color);
+            overflow: hidden; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #app-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            background: #fdfbfb;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        #story-container {
+            height: 100%;
+            width: 100%;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        #story-container::-webkit-scrollbar { display: none; }
+
+        .slide {
+            height: 100%;
+            width: 100%;
+            scroll-snap-align: start;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+            background: linear-gradient(180deg, var(--blue-soft) 0%, #ffffff 100%);
+        }
+
+        .slide:nth-child(even) {
+            background: linear-gradient(180deg, var(--blue-lighter) 0%, #ffffff 100%);
+        }
+
+        /* Bingkai Foto */
+        .photo-frame {
+            width: 85%;
+            max-width: 320px;
+            aspect-ratio: 3/4; /* Paksa rasio potrait (tegak) */
+            background: white;
+            padding: 12px 12px 75px 12px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transform: rotate(-2deg);
+            animation: float 3s ease-in-out infinite;
+            z-index: 10;
+            position: relative;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Memaksa foto memenuhi frame potrait tanpa gepeng */
+            object-position: center;
+            border-radius: 6px;
+            display: block;
+        }
+
+        .month-label {
+            position: absolute;
+            bottom: 45px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #0984e3;
+            white-space: nowrap;
+        }
+
+        /* Gaya Lirik Karaoke */
+        .lyrics-label {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Pacifico', cursive;
+            font-size: 1.1rem;
+            color: #2d3436;
+            white-space: nowrap;
+            width: 90%;
+            text-align: center;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+        .lyrics-label.typing::after {
+            content: '|';
+            animation: blink 0.8s step-end infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Overlay Pembuka */
+        #overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        #overlay h1 { font-family: 'Pacifico', cursive; color: #0984e3; margin-bottom: 20px; font-size: 2.2rem; }
+        .start-btn { 
+            background: #0984e3; color: white; border: none; padding: 15px 35px; 
+            border-radius: 50px; font-weight: bold; font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(9, 132, 227, 0.4);
+            cursor: pointer;
+        }
+
+
+
+        /* Tombol Mute/Unmute */
+        .mute-toggle {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9995;
+            background: rgba(255, 255, 255, 0.9);
+            color: #0984e3;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .mute-toggle:active {
+            transform: scale(0.9);
+        }
+
+        /* Dekorasi Bayi & Balon */
+        .balloon {
+            position: absolute;
+            bottom: -100px;
+            width: 35px;
+            height: 45px;
+            border-radius: 50%;
+            z-index: 1;
+            opacity: 0.6;
+            animation: fly-up linear infinite;
+        }
+
+        .vehicle {
+            position: absolute;
+            z-index: 0;
+            opacity: 0.6;
+            pointer-events: none;
+            font-size: 2rem;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+            opacity: 0.4;
+            z-index: 0;
+            animation: move-cloud linear infinite;
+        }
+
+        /* Kolase Akhir */
+        .collage-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            width: 90%;
+            max-width: 320px;
+            margin-bottom: 10px;
+        }
+
+        .collage-img {
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            border-radius: 6px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+            opacity: 0;
+            transform: scale(0) rotate(-15deg);
+        }
+
+        .slide.active .collage-img {
+            animation: popInPhoto 0.6s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popInPhoto {
+            to { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: rotate(-2deg) translateY(0); }
+            50% { transform: rotate(2deg) translateY(-12px); }
+        }
+        @keyframes fly-up { to { transform: translateY(-110vh) translateX(30px); } }
+        @keyframes move-cloud { from { left: -150px; } to { left: 100vw; } }
+        @keyframes flicker { from { opacity: 0.8; transform: translateX(-50%) scale(1); } to { opacity: 1; transform: translateX(-50%) scale(1.1); } }
+
+        .progress-bar {
+            position: absolute;
+            top: 0; left: 0; width: 0%; height: 6px;
+            background: #0984e3;
+            z-index: 10000;
+            transition: width 0.5s linear;
+        }
+    </style>
+</head>
+<body>
+<div id="app-wrapper">
+
+    <div id="overlay">
+        <h1>Ulang Tahun Ke-1! 👶💙</h1>
+        <p style="margin-bottom: 20px; font-weight: bold; color: #7f8c8d;">Klik untuk memutar lagu & cerita 🎶</p>
+        <button class="start-btn">Mulai Kejutan ✨</button>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <button class="mute-toggle" id="muteToggle" onclick="toggleMute()">🔊</button>
+
+    <audio id="bg-audio" loop preload="auto">
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="story-container">
+        <div class="slide">
+            <h1 style="font-family: 'Pacifico', cursive; font-size: 2.3rem; text-align: center; color: #0984e3; padding: 0 20px;">
+                Happy Birthday<br>Jagoanku Sayang! 💙
+            </h1>
+            <p style="margin-top: 20px; font-weight: bold; text-align: center; color: #7f8c8d;">Musik dimulai... Bersiaplah!</p>
+            <div style="font-size: 70px; margin-top: 20px; animation: float 2s infinite;">🐳</div>
+        </div>
+
+        <script>
+            const storyData = [
+                { label: "1 Bulan 🍼", lyric: "🎶 Panjang umurnya..." },
+                { label: "2 Bulan 💙", lyric: "🎶 Panjang umurnya..." },
+                { label: "3 Bulan 🐳", lyric: "🎶 Panjang umurnya serta mulia..." },
+                { label: "4 Bulan ⛵", lyric: "🎶 Serta mulia... serta mulia..." },
+                { label: "5 Bulan 🧸", lyric: "🎶 Tiup lilinnya..." },
+                { label: "6 Bulan 🦕", lyric: "🎶 Tiup lilinnya... tiup lilinnya sekarang juga..." },
+                { label: "7 Bulan 🌟", lyric: "🎶 Sekarang juga... sekarang juga..." },
+                { label: "8 Bulan 🚀", lyric: "🎶 Potong kuenya..." },
+                { label: "9 Bulan 🚗", lyric: "🎶 Potong kuenya... potong kuenya sekarang juga..." },
+                { label: "10 Bulan 🚁", lyric: "🎶 Sekarang juga... sekarang juga..." },
+                { label: "11 Bulan ⚽", lyric: "🎶 Happy birthday to you..." },
+                { label: "1 Tahun! 🎂", lyric: "🎶 Happy birthday to you! 🎉" }
+            ];
+
+            const drivePhotos = [
+                "UltahNadhif/1-bulan.jpeg",
+                "UltahNadhif/2-bulan.jpeg",
+                "UltahNadhif/3-bulan.jpeg",
+                "UltahNadhif/4-bulan.jpeg",
+                "UltahNadhif/5-bulan.jpeg",
+                "UltahNadhif/6-bulan.jpeg",
+                "UltahNadhif/7-bulan.jpeg",
+                "UltahNadhif/8-bulan.jpeg",
+                "UltahNadhif/9-bulan.jpeg",
+                "UltahNadhif/10-bulan.jpeg",
+                "UltahNadhif/11-bulan.jpeg",
+                "UltahNadhif/11-bulan.jpeg" // Sementara menggunakan foto ke-11 untuk slide 1 Tahun
+            ];
+
+            for(let i = 0; i < 12; i++) {
+                document.write(`
+                    <div class="slide">
+                        <div class="photo-frame">
+                            <img src="${drivePhotos[i]}" alt="Foto Bulan ${i+1}">
+                            <div class="month-label">${storyData[i].label}</div>
+                            <div class="lyrics-label" data-lyric="${storyData[i].lyric}"></div>
+                        </div>
+                    </div>
+                `);
+            }
+        </script>
+
+        <div class="slide" id="finalSlide">
+            <script>
+                document.write('<div class="collage-container">');
+                for(let i=0; i<12; i++) {
+                    document.write(`<img src="${drivePhotos[i]}" class="collage-img" style="animation-delay: ${i * 0.1}s" />`);
+                }
+                document.write('</div>');
+            </script>
+            <h2 style="font-family: 'Pacifico'; color: #0984e3; font-size: 1.6rem; margin-top: 10px;">Doa Ayah & Ibu 🙏</h2>
+            <p style="text-align: center; padding: 0 20px; line-height: 1.5; margin-top: 10px; font-weight: 600; font-size: 0.95rem; color: #34495e;">
+                "Ya Allah, jadikanlah ia anak laki-laki yang sholeh, tangguh, pelindung keluarga, berbakti kepada orang tua, cerdas, dan selalu berada dalam lindungan-Mu." Aamiin... 💙
+            </p>
+            <button onclick="restartStory()" style="margin-top: 15px; border: none; background: none; color: #0984e3; text-decoration: underline; font-weight: bold; cursor: pointer; padding: 10px;">Tonton Lagi 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const audioPlayer = document.getElementById('bg-audio');
+
+        function toggleMute() {
+            if (audioPlayer) {
+                if (audioPlayer.muted) {
+                    audioPlayer.muted = false;
+                    audioPlayer.volume = 1.0;
+                    document.getElementById('muteToggle').innerText = '🔊';
+                    audioPlayer.play().catch(e => console.log("Audio play failed:", e));
+                } else {
+                    audioPlayer.muted = true;
+                    document.getElementById('muteToggle').innerText = '🔇';
+                }
+            }
+        }
+
+        const story = document.getElementById('story-container');
+        const overlay = document.getElementById('overlay');
+        const progress = document.getElementById('progressBar');
+        
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let timelineTimeout;
+
+        const slideTimeline = [
+            11500, 3800, 3800, 4000, 4000, 3500, 4000, 3800, 3500, 4000, 3500, 4000, 4200
+        ];
+
+        let typingTimeout;
+        function resetLyrics() {
+            document.querySelectorAll('.lyrics-label').forEach(label => {
+                label.innerText = '';
+                label.classList.remove('typing');
+            });
+        }
+
+        function typeLyric(index) {
+            clearTimeout(typingTimeout);
+            if (index > 0 && index <= 12) {
+                const label = slides[index].querySelector('.lyrics-label');
+                if (label) {
+                    const fullText = label.getAttribute('data-lyric');
+                    label.innerText = '';
+                    label.classList.add('typing');
+                    let charIndex = 0;
+                    const slideDuration = slideTimeline[index] || 4000;
+                    const typeSpeed = Math.max(30, Math.floor((slideDuration - 500) / (fullText.length || 1)));
+                    
+                    function typeNextChar() {
+                        if (charIndex < fullText.length) {
+                            label.innerText += fullText.charAt(charIndex);
+                            charIndex++;
+                            typingTimeout = setTimeout(typeNextChar, typeSpeed);
+                        } else {
+                            label.classList.remove('typing');
+                        }
+                    }
+                    typeNextChar();
+                }
+            }
+        }
+
+        overlay.addEventListener('click', () => {
+            overlay.style.display = 'none';
+            if (audioPlayer) {
+                audioPlayer.muted = false;
+                audioPlayer.volume = 1.0;
+                audioPlayer.play().catch(e => console.log("Audio play failed:", e));
+            }
+            resetLyrics();
+            runTimeline();
+            createDecorations();
+        });
+
+        function runTimeline() {
+            if (currentSlide < totalSlides - 1) {
+                timelineTimeout = setTimeout(() => {
+                    currentSlide++;
+                    const nextY = currentSlide * story.clientHeight;
+                    story.scrollTo({ top: nextY, behavior: 'smooth' });
+                    updateProgress();
+                    typeLyric(currentSlide);
+                    runTimeline();
+                }, slideTimeline[currentSlide]);
+            }
+        }
+
+        function updateProgress() {
+            const p = (currentSlide / (totalSlides - 1)) * 100;
+            progress.style.width = p + '%';
+            slides.forEach((s, idx) => {
+                if (idx === currentSlide) s.classList.add('active');
+                else s.classList.remove('active');
+            });
+        }
+
+        function restartStory() {
+            clearTimeout(timelineTimeout);
+            clearTimeout(typingTimeout);
+            currentSlide = 0;
+            story.scrollTo({ top: 0, behavior: 'smooth' });
+            updateProgress();
+            resetLyrics();
+            if (audioPlayer) {
+                audioPlayer.currentTime = 0;
+                audioPlayer.play().catch(e => console.log("Audio play failed:", e));
+            }
+            runTimeline();
+        }
+
+        function createDecorations() {
+            for(let i=0; i<5; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = 'cloud';
+                cloud.style.width = (Math.random() * 80 + 90) + 'px';
+                cloud.style.height = (Math.random() * 25 + 35) + 'px';
+                cloud.style.top = (Math.random() * 75) + 'vh';
+                cloud.style.animationDuration = (Math.random() * 8 + 12) + 's';
+                cloud.style.animationDelay = (Math.random() * 5) + 's';
+                document.body.appendChild(cloud);
+            }
+
+            setInterval(() => {
+                const balloon = document.createElement('div');
+                balloon.className = 'balloon';
+                const colors = ['#74b9ff', '#0984e3', '#81ecec', '#55efc4', '#00cec9', '#a29bfe'];
+                balloon.style.background = colors[Math.floor(Math.random() * colors.length)];
+                balloon.style.left = (Math.random() * 100) + '%';
+                balloon.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                document.getElementById('app-wrapper').appendChild(balloon);
+                setTimeout(() => balloon.remove(), 7000);
+            }, 900);
+
+            // Animasi Kendaraan (Pesawat, Mobil, Roket)
+            setInterval(() => {
+                const appWrap = document.getElementById('app-wrapper');
+                const vehicles = ['🚗', '🚙', '✈️', '🚀', '🚁', '⛵'];
+                const v = document.createElement('div');
+                v.className = 'vehicle';
+                const type = vehicles[Math.floor(Math.random() * vehicles.length)];
+                v.innerText = type;
+                
+                let startX, startY, endX, endY, duration;
+                let ww = appWrap.clientWidth;
+                let wh = appWrap.clientHeight;
+                
+                if (type === '🚀' || type === '✈️' || type === '🚁') {
+                    // Terbang miring ke atas
+                    startX = -50;
+                    startY = wh + 50;
+                    endX = ww + 50;
+                    endY = Math.random() * wh * 0.5 - 50;
+                    duration = Math.random() * 4000 + 4000;
+                } else if (type === '⛵') {
+                    // Mengapung di tengah-bawah
+                    startX = -50;
+                    startY = wh - (Math.random() * 100 + 50);
+                    endX = ww + 50;
+                    endY = startY;
+                    duration = Math.random() * 5000 + 5000;
+                } else {
+                    // Mobil melaju di bawah
+                    startX = -50;
+                    startY = wh - (Math.random() * 100 + 10);
+                    endX = ww + 50;
+                    endY = startY;
+                    duration = Math.random() * 3000 + 3500;
+                }
+
+                let transformScale = '';
+                if (Math.random() > 0.5) {
+                    let tempX = startX;
+                    startX = endX;
+                    endX = tempX;
+                    transformScale = 'scaleX(-1)'; // Berbalik arah
+                }
+
+                v.style.transform = transformScale;
+                v.style.fontSize = (Math.random() * 1.5 + 1.5) + 'rem';
+                appWrap.appendChild(v);
+
+                const animation = v.animate([
+                    { left: startX + 'px', top: startY + 'px' },
+                    { left: endX + 'px', top: endY + 'px' }
+                ], {
+                    duration: duration,
+                    easing: 'linear'
+                });
+
+                animation.onfinish = () => v.remove();
+            }, 2000);
+        }
+
+        story.addEventListener('scroll', () => {
+            const detectedSlide = Math.round(story.scrollTop / story.clientHeight);
+            if(detectedSlide !== currentSlide) {
+                currentSlide = detectedSlide;
+                updateProgress();
+            }
+        });
+    </script>
+</div>
+</body>
+</html>

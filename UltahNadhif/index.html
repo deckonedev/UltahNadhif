@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Selamat Ulang Tahun Ke-1 ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-soft: #ffdde1;
+            --blue-soft: #eeecff;
+            --yellow-soft: #fff9de;
+            --text-color: #5d5d5d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: #fdfbfb;
+            color: var(--text-color);
+            overflow: hidden; 
+        }
+
+        #story-container {
+            height: 100vh;
+            width: 100vw;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        #story-container::-webkit-scrollbar { display: none; }
+
+        .slide {
+            height: 100vh;
+            width: 100vw;
+            scroll-snap-align: start;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+            background: linear-gradient(180deg, var(--blue-soft) 0%, #ffffff 100%);
+        }
+
+        .slide:nth-child(even) {
+            background: linear-gradient(180deg, var(--pink-soft) 0%, #ffffff 100%);
+        }
+
+        /* Bingkai Foto */
+        .photo-frame {
+            width: 90%;
+            max-width: 340px;
+            aspect-ratio: 4/5;
+            background: white;
+            padding: 12px 12px 75px 12px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transform: rotate(-2deg);
+            animation: float 3s ease-in-out infinite;
+            z-index: 10;
+            position: relative;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .month-label {
+            position: absolute;
+            bottom: 45px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #ff7675;
+            white-space: nowrap;
+        }
+
+        /* Gaya Lirik Karaoke */
+        .lyrics-label {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Pacifico', cursive;
+            font-size: 1.1rem;
+            color: #2d3436;
+            white-space: nowrap;
+            width: 90%;
+            text-align: center;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+
+        /* Overlay Pembuka */
+        #overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        #overlay h1 { font-family: 'Pacifico', cursive; color: #ff7675; margin-bottom: 20px; font-size: 2.2rem; }
+        .start-btn { 
+            background: #ff7675; color: white; border: none; padding: 15px 35px; 
+            border-radius: 50px; font-weight: bold; font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(255, 118, 117, 0.4);
+            cursor: pointer;
+        }
+
+        /* Wadah Pemutar YouTube (Dibuat kecil di pojok agar tidak diblokir) */
+        .video-box {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            width: 80px;
+            height: 45px;
+            z-index: 9998;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            background: #000;
+        }
+
+        /* Tombol Unmute Manual jika darurat */
+        .unmute-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9995;
+            background: #ff7675;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            cursor: pointer;
+        }
+
+        /* Dekorasi Bayi & Balon */
+        .balloon {
+            position: absolute;
+            bottom: -100px;
+            width: 35px;
+            height: 45px;
+            border-radius: 50%;
+            z-index: 1;
+            opacity: 0.6;
+            animation: fly-up linear infinite;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+            opacity: 0.4;
+            z-index: 0;
+            animation: move-cloud linear infinite;
+        }
+
+        /* Animasi Lilin Kue */
+        .cake-container { position: relative; width: 120px; height: 120px; margin-bottom: 20px; }
+        .cake-emoji { font-size: 90px; text-align: center;}
+        .candle-flame {
+            position: absolute;
+            top: 0px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 25px;
+            animation: flicker 0.5s infinite alternate;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: rotate(-2deg) translateY(0); }
+            50% { transform: rotate(2deg) translateY(-12px); }
+        }
+        @keyframes fly-up { to { transform: translateY(-110vh) translateX(30px); } }
+        @keyframes move-cloud { from { left: -150px; } to { left: 100vw; } }
+        @keyframes flicker { from { opacity: 0.8; transform: translateX(-50%) scale(1); } to { opacity: 1; transform: translateX(-50%) scale(1.1); } }
+
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0; width: 0%; height: 6px;
+            background: #ff7675;
+            z-index: 10000;
+            transition: width 0.5s linear;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="overlay">
+        <h1>Ulang Tahun Ke-1! 👶</h1>
+        <p style="margin-bottom: 20px; font-weight: bold; color: #7f8c8d;">Klik untuk memutar lagu & cerita 🎶</p>
+        <button class="start-btn">Mulai Kejutan ✨</button>
+    </div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <button class="unmute-btn" onclick="forceUnmute()">🔊 Ketuk Jika Suara Hilang</button>
+
+    <div class="video-box">
+        <div id="youtube-player"></div>
+    </div>
+
+    <div id="story-container">
+        <div class="slide">
+            <h1 style="font-family: 'Pacifico', cursive; font-size: 2.3rem; text-align: center; color: #ff7675; padding: 0 20px;">
+                Happy Birthday<br>Anakku Sayang! ❤️
+            </h1>
+            <p style="margin-top: 20px; font-weight: bold; text-align: center; color: #7f8c8d;">Musik dimulai... Bersiaplah!</p>
+            <div style="font-size: 70px; margin-top: 20px; animation: float 2s infinite;">🍼</div>
+        </div>
+
+        <script>
+            const storyData = [
+                { label: "1 Bulan 🍼", lyric: "🎶 Panjang umurnya..." },
+                { label: "2 Bulan 💕", lyric: "🎶 Panjang umurnya..." },
+                { label: "3 Bulan ☀️", lyric: "🎶 Panjang umurnya serta mulia..." },
+                { label: "4 Bulan 🌱", lyric: "🎶 Serta mulia... serta mulia..." },
+                { label: "5 Bulan 🧸", lyric: "🎶 Tiup lilinnya..." },
+                { label: "6 Bulan 🥑", lyric: "🎶 Tiup lilinnya... tiup lilinnya sekarang juga..." },
+                { label: "7 Bulan 🌟", lyric: "🎶 Sekarang juga... sekarang juga..." },
+                { label: "8 Bulan 🐣", lyric: "🎶 Potong kuenya..." },
+                { label: "9 Bulan 🚗", lyric: "🎶 Potong kuenya... potong kuenya sekarang juga..." },
+                { label: "10 Bulan 🎨", lyric: "🎶 Sekarang juga... sekarang juga..." },
+                { label: "11 Bulan 🏃", lyric: "🎶 Happy birthday to you..." },
+                { label: "1 Tahun! 🎂", lyric: "🎶 Happy birthday to you! 🎉" }
+            ];
+
+            const drivePhotos = [
+                "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=500",
+                "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=500",
+                "https://images.unsplash.com/photo-1555252333-9f8e92e65df9?w=500",
+                "https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?w=500",
+                "https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?w=500",
+                "https://images.unsplash.com/photo-1604917424162-8611894a81b3?w=500",
+                "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=500",
+                "https://images.unsplash.com/photo-1515488042361-404e9250afef?w=500",
+                "https://images.unsplash.com/photo-1516627145497-ae6968895b74?w=500",
+                "https://images.unsplash.com/photo-1537655780520-1e392edd816a?w=500",
+                "https://images.unsplash.com/photo-1566004518815-4798c6b314e5?w=500",
+                "https://images.unsplash.com/photo-1546015720-b8b30df5aa27?w=500"
+            ];
+
+            for(let i = 0; i < 12; i++) {
+                document.write(`
+                    <div class="slide">
+                        <div class="photo-frame">
+                            <img src="${drivePhotos[i]}" alt="Foto Bulan ${i+1}">
+                            <div class="month-label">${storyData[i].label}</div>
+                            <div class="lyrics-label">${storyData[i].lyric}</div>
+                        </div>
+                    </div>
+                `);
+            }
+        </script>
+
+        <div class="slide">
+            <div class="cake-container">
+                <div class="candle-flame">🔥</div>
+                <div class="cake-emoji">🎂</div>
+            </div>
+            <h2 style="font-family: 'Pacifico'; color: #ff7675; font-size: 1.8rem;">HBD Sayangku! 🎉</h2>
+            <p style="text-align: center; padding: 0 25px; line-height: 1.6; margin-top: 15px; font-weight: 500;">
+                Semoga di umur yang ke-1 tahun ini, kamu tumbuh menjadi anak yang sehat, pintar, ceria, dan selalu membawa kebahagiaan bagi Ayah dan Ibu. We love you! ❤️
+            </p>
+            <button onclick="restartStory()" style="margin-top: 25px; border: none; background: none; color: #ff7675; text-decoration: underline; font-weight: bold; cursor: pointer;">Tonton Lagi 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                height: '100%',
+                width: '100%',
+                videoId: 'lZckPFTeOC8',
+                playerVars: { 
+                    'autoplay': 0, 
+                    'controls': 0, 
+                    'loop': 1, 
+                    'playlist': 'lZckPFTeOC8',
+                    'playsinline': 1, // Penting untuk iOS agar tidak fullscreen otomatis
+                    'rel': 0
+                },
+                events: {
+                    'onReady': onPlayerReady
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            // Memastikan volume maksimal dan tidak ter-mute
+            event.target.unMute();
+            event.target.setVolume(100);
+        }
+
+        function forceUnmute() {
+            if (player && player.unMute) {
+                player.unMute();
+                player.setVolume(100);
+                player.playVideo();
+            }
+        }
+
+        const story = document.getElementById('story-container');
+        const overlay = document.getElementById('overlay');
+        const progress = document.getElementById('progressBar');
+        
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let timelineTimeout;
+
+        const slideTimeline = [
+            11500, 3800, 3800, 4000, 4000, 3500, 4000, 3800, 3500, 4000, 3500, 4000, 4200
+        ];
+
+        overlay.addEventListener('click', () => {
+            overlay.style.display = 'none';
+            if (player && player.playVideo) {
+                player.unMute();
+                player.setVolume(100);
+                player.playVideo();
+            }
+            runTimeline();
+            createDecorations();
+        });
+
+        function runTimeline() {
+            if (currentSlide < totalSlides - 1) {
+                timelineTimeout = setTimeout(() => {
+                    currentSlide++;
+                    const nextY = currentSlide * window.innerHeight;
+                    story.scrollTo({ top: nextY, behavior: 'smooth' });
+                    updateProgress();
+                    runTimeline();
+                }, slideTimeline[currentSlide]);
+            }
+        }
+
+        function updateProgress() {
+            const p = (currentSlide / (totalSlides - 1)) * 100;
+            progress.style.width = p + '%';
+        }
+
+        function restartStory() {
+            clearTimeout(timelineTimeout);
+            currentSlide = 0;
+            story.scrollTo({ top: 0, behavior: 'smooth' });
+            updateProgress();
+            if (player && player.seekTo) {
+                player.seekTo(0);
+                player.playVideo();
+            }
+            runTimeline();
+        }
+
+        function createDecorations() {
+            for(let i=0; i<5; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = 'cloud';
+                cloud.style.width = (Math.random() * 80 + 90) + 'px';
+                cloud.style.height = (Math.random() * 25 + 35) + 'px';
+                cloud.style.top = (Math.random() * 75) + 'vh';
+                cloud.style.animationDuration = (Math.random() * 8 + 12) + 's';
+                cloud.style.animationDelay = (Math.random() * 5) + 's';
+                document.body.appendChild(cloud);
+            }
+
+            setInterval(() => {
+                const balloon = document.createElement('div');
+                balloon.className = 'balloon';
+                const colors = ['#ff7675', '#74b9ff', '#55efc4', '#ffeaa7', '#a29bfe', '#fd79a8'];
+                balloon.style.background = colors[Math.floor(Math.random() * colors.length)];
+                balloon.style.left = (Math.random() * 100) + 'vw';
+                balloon.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                document.body.appendChild(balloon);
+                setTimeout(() => balloon.remove(), 7000);
+            }, 900);
+        }
+
+        story.addEventListener('scroll', () => {
+            const detectedSlide = Math.round(story.scrollTop / window.innerHeight);
+            if(detectedSlide !== currentSlide) {
+                currentSlide = detectedSlide;
+                updateProgress();
+            }
+        });
+    </script>
+</body>
+</html>
