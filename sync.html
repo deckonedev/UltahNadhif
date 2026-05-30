@@ -118,6 +118,15 @@
 
             resultDiv.style.display = 'block';
             resultCode.value = `const slideTimeline = [\n    ${timeline.join(', ')}\n];`;
+            
+            // Simpan ke localStorage
+            try {
+                localStorage.setItem('customSlideTimeline', JSON.stringify(timeline));
+                log.innerHTML += `<div style="color: #27ae60; font-weight: bold; margin-top: 15px;">✅ Timing berhasil disimpan ke browser!</div>`;
+                log.innerHTML += `<div style="margin-top: 15px;"><a href="index.html" style="display: inline-block; padding: 10px 20px; background: #0984e3; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;">Cek Hasilnya di Sini ✨</a></div>`;
+            } catch (e) {
+                console.error("Gagal menyimpan ke localStorage", e);
+            }
         }
 
         tapBtn.addEventListener('click', recordTap);
