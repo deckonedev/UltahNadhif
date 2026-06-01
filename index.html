@@ -216,10 +216,32 @@
             bottom: -100px;
             width: 35px;
             height: 45px;
-            border-radius: 50%;
+            border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
             z-index: 1;
-            opacity: 0.6;
+            opacity: 0.7;
             animation: fly-up linear infinite;
+        }
+
+        .balloon::before {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-bottom: 6px solid currentColor;
+        }
+
+        .balloon::after {
+            content: "";
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 35px;
+            background: rgba(0, 0, 0, 0.3);
         }
 
         .vehicle {
@@ -320,6 +342,41 @@
             z-index: 10000;
             transition: width 0.5s linear;
         }
+
+        .crawling-baby-wrap {
+            position: absolute;
+            z-index: 9998;
+            pointer-events: none;
+            transition: all 4s ease-in-out;
+        }
+
+        .crawling-baby-inner {
+            font-size: 2.5rem;
+            animation: crawl-bounce 0.4s alternate infinite;
+        }
+
+        @keyframes crawl-bounce {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-8px) rotate(-15deg); }
+        }
+
+        .fw-rocket {
+            position: absolute;
+            font-size: 1.5rem;
+            z-index: 9999;
+            pointer-events: none;
+            filter: drop-shadow(0 5px 5px rgba(255, 150, 0, 0.8));
+        }
+
+        .fw-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            z-index: 9999;
+            box-shadow: 0 0 10px currentColor;
+            pointer-events: none;
+        }
     </style>
 </head>
 
@@ -368,7 +425,7 @@
                     { label: "9 Bulan 🚗", lyric: "🎶 Potong kuenya... potong kuenya sekarang juga..." },
                     { label: "10 Bulan 🚁", lyric: "🎶 Sekarang juga... sekarang juga..." },
                     { label: "11 Bulan ⚽", lyric: "🎶 Happy birthday to you..." },
-                    { label: "1 Tahun! 🎂", lyric: "🎶 Happy birthday to you! 🎉", position: "top" }
+                    { label: "1 Tahun! 🎂", lyric: "🎶 Happy birthday to you! 🎉", position: "center", fit: "contain" }
                 ];
 
                 const drivePhotos = [
@@ -388,10 +445,11 @@
 
                 for (let i = 0; i < 12; i++) {
                     const objPos = storyData[i].position ? storyData[i].position : "center";
+                    const objFit = storyData[i].fit ? storyData[i].fit : "cover";
                     document.write(`
                     <div class="slide">
                         <div class="photo-frame">
-                            <img src="${drivePhotos[i]}" alt="Foto Bulan ${i + 1}" style="object-position: ${objPos};">
+                            <img src="${drivePhotos[i]}" alt="Foto Bulan ${i + 1}" style="object-position: ${objPos}; object-fit: ${objFit};">
                             <div class="month-label">${storyData[i].label}</div>
                             <div class="lyrics-label" data-lyric="${storyData[i].lyric}"></div>
                         </div>
@@ -580,7 +638,9 @@
                     const balloon = document.createElement('div');
                     balloon.className = 'balloon';
                     const colors = ['#74b9ff', '#0984e3', '#81ecec', '#55efc4', '#00cec9', '#a29bfe'];
-                    balloon.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    balloon.style.backgroundColor = color;
+                    balloon.style.color = color;
                     balloon.style.left = (Math.random() * 100) + '%';
                     balloon.style.animationDuration = (Math.random() * 3 + 4) + 's';
                     document.getElementById('app-wrapper').appendChild(balloon);
@@ -645,6 +705,102 @@
 
                     animation.onfinish = () => v.remove();
                 }, 2000);
+
+                // Bayi Merangkak Random
+                const babyWrap = document.createElement('div');
+                babyWrap.className = 'crawling-baby-wrap';
+                const babyInner = document.createElement('div');
+                babyInner.className = 'crawling-baby-inner';
+                babyInner.innerHTML = '👶';
+                babyWrap.appendChild(babyInner);
+                document.getElementById('app-wrapper').appendChild(babyWrap);
+
+                let babyX = Math.random() * 80 + 10;
+                let babyY = Math.random() * 10 + 85; // Area bawah
+                babyWrap.style.left = babyX + '%';
+                babyWrap.style.top = babyY + '%';
+
+                setInterval(() => {
+                    const nextX = Math.random() * 80 + 10;
+                    const nextY = Math.random() * 10 + 85;
+
+                    if (nextX < babyX) {
+                        babyWrap.style.transform = 'scaleX(-1)';
+                    } else {
+                        babyWrap.style.transform = 'scaleX(1)';
+                    }
+
+                    babyWrap.style.left = nextX + '%';
+                    babyWrap.style.top = nextY + '%';
+
+                    babyX = nextX;
+                    babyY = nextY;
+                }, 4000);
+
+                // Kembang Api (Fireworks)
+                setInterval(() => {
+                    const appWrap = document.getElementById('app-wrapper');
+                    const startX = Math.random() * 90 + 5;
+                    const targetY = Math.random() * 40 + 10; // explode di area atas (10% - 50%)
+                    
+                    const rocket = document.createElement('div');
+                    rocket.className = 'fw-rocket';
+                    rocket.innerHTML = '🚀';
+                    rocket.style.left = startX + '%';
+                    rocket.style.bottom = '-30px'; // Mulai dari bawah layar
+                    
+                    const colors = ['#ff7675', '#74b9ff', '#55efc4', '#ffeaa7', '#a29bfe', '#fd79a8', '#ff9ff3', '#feca57'];
+
+                    appWrap.appendChild(rocket);
+
+                    const flyTime = Math.random() * 600 + 800;
+                    const animation = rocket.animate([
+                        { transform: 'translateY(0) rotate(-45deg)' },
+                        { transform: `translateY(-${100 - targetY}vh) rotate(-45deg)` }
+                    ], {
+                        duration: flyTime,
+                        easing: 'ease-out'
+                    });
+
+                    animation.onfinish = () => {
+                        rocket.remove();
+                        
+                        const explodeX = (startX / 100) * appWrap.clientWidth;
+                        const explodeY = (targetY / 100) * appWrap.clientHeight;
+                        
+                        const particleCount = 30 + Math.random() * 20; // Lebih banyak partikel agar meriah
+                        for (let i = 0; i < particleCount; i++) {
+                            const particle = document.createElement('div');
+                            particle.className = 'fw-particle';
+                            particle.style.left = explodeX + 'px';
+                            particle.style.top = explodeY + 'px';
+                            
+                            // Warna warni acak untuk setiap partikel
+                            const pColor = colors[Math.floor(Math.random() * colors.length)];
+                            particle.style.backgroundColor = pColor;
+                            particle.style.color = pColor; // untuk box-shadow
+                            
+                            const angle = Math.random() * Math.PI * 2;
+                            const velocity = Math.random() * 100 + 40;
+                            
+                            const tx = Math.cos(angle) * velocity;
+                            const ty = Math.sin(angle) * velocity;
+                            
+                            appWrap.appendChild(particle);
+                            
+                            const pAnim = particle.animate([
+                                { transform: 'translate(0, 0) scale(1)', opacity: 1, offset: 0 },
+                                { transform: `translate(${tx}px, ${ty}px) scale(0.8)`, opacity: 0.9, offset: 0.7 },
+                                { transform: `translate(${tx}px, ${ty + 50}px) scale(0)`, opacity: 0, offset: 1 } // Efek gravitasi
+                            ], {
+                                duration: 1000 + Math.random() * 500,
+                                easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
+                            });
+                            
+                            pAnim.onfinish = () => particle.remove();
+                        }
+                    };
+                }, 2000); // Muncul setiap 2 detik
             }
 
             story.addEventListener('scroll', () => {
